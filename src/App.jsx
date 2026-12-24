@@ -30,7 +30,7 @@ function App() {
         <nav aria-label="Main navigation">
           <a href="#about">About</a>
           <a href="#focus">Focus</a>
-          <a className="nav-contact" href="https://github.com/" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a className="nav-contact" href="https://github.com/kyokoh3" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </nav>
       </header>
 
@@ -41,7 +41,7 @@ function App() {
           <p className="hero-intro">Building full-stack applications that integrate Artificial Intelligence (AI) and Machine Learning (ML) to solve real-world problems.</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#focus">Explore my focus <span aria-hidden="true">↓</span></a>
-            <a className="text-link" href="https://github.com/" target="_blank" rel="noreferrer">Find me on GitHub <span aria-hidden="true">↗</span></a>
+            <a className="text-link" href="https://github.com/kyokoh3" target="_blank" rel="noreferrer">Find me on GitHub <span aria-hidden="true">↗</span></a>
           </div>
         </div>
         <div className="hero-art" aria-label="Abstract blue geometric artwork" role="img">
@@ -88,7 +88,7 @@ function App() {
       <section className="closing shell">
         <div className="closing-mark">✳</div>
         <div><p className="eyebrow">THE NEXT CHAPTER</p><h2>This portfolio is<br /><span>under development.</span></h2><p className="closing-copy">I’m working on projects and documenting what I learn along the way. More to come soon.</p></div>
-        <a className="button button-outline" href="https://github.com/" target="_blank" rel="noreferrer">Visit my GitHub <span aria-hidden="true">↗</span></a>
+        <a className="button button-outline" href="https://github.com/kyokoh3" target="_blank" rel="noreferrer">Visit my GitHub <span aria-hidden="true">↗</span></a>
       </section>
 
       <footer className="footer shell">
