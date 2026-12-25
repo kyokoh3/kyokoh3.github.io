@@ -1,28 +1,65 @@
+import { useMemo, useState } from 'react'
 import heroImg from './assets/hero.png'
+import { projects, projectCategories } from './data/projects'
 import './App.css'
 
 const focusAreas = [
   {
     number: '01',
-    title: 'Full stack development',
-    description: 'Building thoughtful experiences from the interface through to the data and logic behind it.',
+    title: 'Full-Stack Development',
+    description: 'Building thoughtful experiences across the interface, application logic, and supporting systems.',
     tags: ['React', 'JavaScript', 'Node.js'],
   },
   {
     number: '02',
-    title: 'Web applications',
-    description: 'Creating responsive, accessible applications with clear structure and practical purpose.',
-    tags: ['HTML & CSS', 'Responsive UI', 'Accessibility'],
+    title: 'AI/ML Application Development',
+    description: 'Exploring how AI and machine learning can be integrated into applications to address practical problems.',
+    tags: ['AI', 'Machine Learning'],
   },
   {
     number: '03',
-    title: 'Learning by building',
-    description: 'Exploring new tools and turning classroom concepts into useful, real world projects.',
-    tags: ['Problem solving', 'Git', 'Continuous learning'],
+    title: 'Database & Data Engineering',
+    description: 'Developing a foundation in the data and systems that support reliable applications.',
+    tags: ['Data', 'Systems'],
+  },
+  {
+    number: '04',
+    title: 'Business Intelligence & Analytics',
+    description: 'Learning to organize and interpret information to make it more useful and understandable.',
+    tags: ['Analytics', 'Data'],
+  },
+  {
+    number: '05',
+    title: 'Cloud & DevOps',
+    description: 'Exploring the tools and practices involved in building, deploying, and maintaining software.',
+    tags: ['Cloud', 'DevOps'],
   },
 ]
 
+const statuses = ['All', 'Completed', 'In Progress']
+
 function App() {
+  const [category, setCategory] = useState('All Projects')
+  const [technology, setTechnology] = useState('All')
+  const [status, setStatus] = useState('All')
+
+  const technologies = useMemo(
+    () => [...new Set(projects.flatMap((project) => project.technologies ?? []))].sort(),
+    [],
+  )
+
+  const filteredProjects = projects.filter((project) =>
+    (category === 'All Projects' || project.category === category)
+    && (technology === 'All' || project.technologies?.includes(technology))
+    && (status === 'All' || project.status === status),
+  )
+
+  const clearFilters = () => {
+    setCategory('All Projects')
+    setTechnology('All')
+    setStatus('All')
+  }
+
   return (
     <main>
       <header className="topbar shell">
@@ -30,13 +67,14 @@ function App() {
         <nav aria-label="Main navigation">
           <a href="#about">About</a>
           <a href="#focus">Focus</a>
+          <a href="#projects">Projects</a>
           <a className="nav-contact" href="https://github.com/kyokoh3" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </nav>
       </header>
 
       <section className="hero shell" id="home">
         <div className="hero-copy">
-          <h1>Full-Stack &amp; AI Application Developer</h1>
+          <h1>FULL-STACK &amp; AI APP DEVELOPER</h1>
           <p className="hero-tagline">Building applications with purpose.</p>
           <p className="hero-intro">Building full-stack applications that integrate Artificial Intelligence (AI) and Machine Learning (ML) to solve real-world problems.</p>
           <div className="hero-actions">
@@ -85,6 +123,57 @@ function App() {
         </div>
       </section>
 
+      <section className="projects section" id="projects">
+        <div className="shell">
+          <div className="section-heading">
+            <div><div className="section-label"><span>03</span> / SELECTED WORK</div><h2>Projects in <span>progress.</span></h2></div>
+            <p>Coursework and personal projects will appear here as they are added.</p>
+          </div>
+
+          <div className="project-categories" role="group" aria-label="Filter projects by category">
+            {['All Projects', ...projectCategories].map((item) => (
+              <button className={category === item ? 'category-button active' : 'category-button'} type="button" key={item} onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>
+            ))}
+          </div>
+
+          <div className="project-filter-row">
+            <label className="filter-control">Category
+              <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                {['All Projects', ...projectCategories].map((item) => <option key={item}>{item}</option>)}
+              </select>
+            </label>
+            <label className="filter-control">Technology
+              <select value={technology} onChange={(event) => setTechnology(event.target.value)}>
+                <option>All</option>
+                {technologies.map((item) => <option key={item}>{item}</option>)}
+              </select>
+            </label>
+            <label className="filter-control">Status
+              <select value={status} onChange={(event) => setStatus(event.target.value)}>
+                {statuses.map((item) => <option key={item}>{item}</option>)}
+              </select>
+            </label>
+            <button className="clear-filters" type="button" onClick={clearFilters} disabled={category === 'All Projects' && technology === 'All' && status === 'All'}>Clear filters</button>
+          </div>
+
+          <div className="project-results" aria-live="polite">
+            <p className="project-count">{filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}</p>
+            {filteredProjects.length > 0 ? (
+              <div className="project-grid">
+                {filteredProjects.map((project) => <ProjectCard key={project.id} project={project} />)}
+              </div>
+            ) : (
+              <div className="project-empty">
+                <span className="empty-mark" aria-hidden="true">✳</span>
+                <h3>{projects.length === 0 ? 'Projects are on the way.' : 'No projects match these filters.'}</h3>
+                <p>{projects.length === 0 ? 'There are no project entries yet. Check back as work is added to the portfolio.' : 'Try another category, technology, or status.'}</p>
+                {projects.length > 0 && <button className="clear-filters" type="button" onClick={clearFilters}>Clear filters</button>}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       <section className="closing shell">
         <div className="closing-mark">✳</div>
         <div><p className="eyebrow">THE NEXT CHAPTER</p><h2>This portfolio is<br /><span>under development.</span></h2><p className="closing-copy">I’m working on projects and documenting what I learn along the way. More to come soon.</p></div>
@@ -93,10 +182,30 @@ function App() {
 
       <footer className="footer shell">
         <a className="wordmark" href="#home"><span className="wordmark-mark">K</span><span>KYOKO<span className="wordmark-dot">.</span></span></a>
-        <span>Designed & built with curiosity.</span>
+        <span>Designed &amp; built with curiosity.</span>
         <span>© 2026 Kyoko</span>
       </footer>
     </main>
+  )
+}
+
+function ProjectCard({ project }) {
+  return (
+    <article className="project-card">
+      {project.image && <img className="project-image" src={project.image} alt={`${project.title} screenshot`} />}
+      <div className="project-card-content">
+        <div className="project-card-meta"><span>{project.category}</span><span className={`project-status ${project.status === 'Completed' ? 'is-completed' : ''}`}>{project.status}</span></div>
+        {project.course && <p className="project-course">{project.course}</p>}
+        <h3>{project.title}</h3>
+        <p className="project-description">{project.description}</p>
+        <ul className="project-tags">{project.technologies.map((item) => <li key={item}>{item}</li>)}</ul>
+        <div className="project-links">
+          {project.youtubeUrl && <a href={project.youtubeUrl} target="_blank" rel="noreferrer">YouTube demo <span aria-hidden="true">↗</span></a>}
+          {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer">GitHub source <span aria-hidden="true">↗</span></a>}
+          {project.detailsUrl && <a href={project.detailsUrl}>Project details <span aria-hidden="true">↗</span></a>}
+        </div>
+      </div>
+    </article>
   )
 }
 
