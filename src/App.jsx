@@ -25,8 +25,8 @@ const focusAreas = [
   {
     number: '04',
     title: 'Business Intelligence & Analytics',
-    description: 'Learning to organize and interpret information to make it more useful and understandable.',
-    tags: ['Analytics', 'Data'],
+    description: 'Exploring how data can be transformed into meaningful insights through analysis, modeling, and visualization.',
+    tags: ['Data Analysis', 'Data Modeling', 'Power BI', 'DAX & Measures', 'Dashboard Design'],
   },
   {
     number: '05',
@@ -199,6 +199,18 @@ function ProjectCard({ project }) {
         <h3>{project.title}</h3>
         <p className="project-description">{project.description}</p>
         <ul className="project-tags">{project.technologies.map((item) => <li key={item}>{item}</li>)}</ul>
+        {project.focus?.length > 0 && (
+          <div className="project-details-list">
+            <h4>Project focus</h4>
+            <ul>{project.focus.map((item) => <li key={item}>{item}</li>)}</ul>
+          </div>
+        )}
+        {project.deliverables?.length > 0 && (
+          <div className="project-details-list">
+            <h4>Deliverables</h4>
+            <ul>{project.deliverables.map((item) => <li key={item}>{item}</li>)}</ul>
+          </div>
+        )}
         <div className="project-links">
           {project.youtubeUrl && <a href={project.youtubeUrl} target="_blank" rel="noreferrer">YouTube demo <span aria-hidden="true">↗</span></a>}
           {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer">GitHub source <span aria-hidden="true">↗</span></a>}
