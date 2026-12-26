@@ -19,8 +19,8 @@ const focusAreas = [
   {
     number: '03',
     title: 'Database & Data Engineering',
-    description: 'Developing a foundation in the data and systems that support reliable applications.',
-    tags: ['Data', 'Systems'],
+    description: 'Developing a foundation in database systems, data management, and data processing to support reliable applications and data-driven solutions.',
+    tags: ['Database Systems', 'SQL', 'Data Management', 'Data Pipelines', 'Data Integration', 'Azure Blob Storage'],
   },
   {
     number: '04',
@@ -116,7 +116,20 @@ function App() {
                 <div className="card-top"><span className="card-number">{area.number}</span><span className="card-arrow" aria-hidden="true">↗</span></div>
                 <h3>{area.title}</h3>
                 <p>{area.description}</p>
-                <ul>{area.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+                <ul>{area.tags.map((tag) => {
+                  const hasMatchingProject = projects.some((project) => project.technologies?.includes(tag))
+
+                  return (
+                    <li key={tag}>
+                      {hasMatchingProject ? (
+                        <button className="focus-tag-button" type="button" onClick={() => {
+                          setTechnology(tag)
+                          document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        }}>{tag}</button>
+                      ) : tag}
+                    </li>
+                  )
+                })}</ul>
               </article>
             ))}
           </div>

@@ -39,4 +39,33 @@ export const projects = [
     ],
     deliverables: ['Power BI report', 'Dashboard wireframes', 'Stakeholder brief'],
   },
+  {
+    id: 'comp3679-assignment-4',
+    title: 'Assignment 4: Sales Data Pipeline with Azure Data Factory',
+    category: 'Data & Analytics',
+    technologies: ['Azure Data Factory (ADF)', 'Azure SQL Database', 'Azure Blob Storage'],
+    status: 'Completed',
+    course: 'COMP3679 — Azure and SQL Analytics Tools',
+    description: 'Developing a data pipeline to extract, transform, aggregate, and export sales data using Azure Data Factory.',
+    focus: [
+      'Data extraction and transformation',
+      'SQL joins and data filtering',
+      'Data aggregation',
+      'Cloud data integration',
+    ],
+  },
+  {
+    id: 'comp3679-optional-bonus-data-formulator',
+    title: 'Optional Bonus Assignment: Data Formulator',
+    category: 'Data & Analytics',
+    technologies: ['Data Formulator'],
+    status: 'Completed',
+    course: 'COMP3679 — Azure and SQL Analytics Tools',
+    description: 'Exploring AI-assisted data visualization and data exploration through Microsoft\'s Data Formulator.',
+    focus: [
+      'AI-assisted data exploration',
+      'Data visualization',
+      'Exploring visual representations of data',
+    ],
+  },
 ]
