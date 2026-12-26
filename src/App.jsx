@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import heroImg from './assets/hero.png'
 import { projects, projectCategories } from './data/projects'
 import './App.css'
@@ -37,6 +37,39 @@ const focusAreas = [
 ]
 
 const statuses = ['All', 'Completed', 'In Progress']
+const projectTechnologies = [...new Set(projects.flatMap((project) => project.technologies ?? []))]
+
+const technologySlug = (technology) => technology
+  .toLowerCase()
+  .trim()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '')
+
+const technologyBySlug = new Map(projectTechnologies.map((technology) => [technologySlug(technology), technology]))
+
+function readTechnologyFromHash() {
+  const [route, ...queryParts] = window.location.hash.slice(1).split('?')
+  const params = new URLSearchParams(queryParts.join('?'))
+
+  if (route !== 'projects' || !params.has('technology')) {
+    return { technology: 'All', hasTechnology: false, invalid: false }
+  }
+
+  const technology = technologyBySlug.get(params.get('technology'))
+  return { technology: technology ?? 'All', hasTechnology: true, invalid: !technology }
+}
+
+function writeTechnologyToHash(technology, replace = false) {
+  const hash = technology === 'All'
+    ? '#projects'
+    : `#projects?technology=${encodeURIComponent(technologySlug(technology))}`
+
+  if (window.location.hash === hash) return
+
+  const url = `${window.location.pathname}${window.location.search}${hash}`
+  const historyMethod = replace ? 'replaceState' : 'pushState'
+  window.history[historyMethod](window.history.state, '', url)
+}
 
 function App() {
   const [category, setCategory] = useState('All Projects')
@@ -48,6 +81,27 @@ function App() {
     [],
   )
 
+  useEffect(() => {
+    const restoreTechnologyFromUrl = () => {
+      const result = readTechnologyFromHash()
+      setTechnology(result.technology)
+
+      if (result.invalid) writeTechnologyToHash('All', true)
+      if (result.hasTechnology && !result.invalid) {
+        document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }
+
+    restoreTechnologyFromUrl()
+    window.addEventListener('popstate', restoreTechnologyFromUrl)
+    window.addEventListener('hashchange', restoreTechnologyFromUrl)
+
+    return () => {
+      window.removeEventListener('popstate', restoreTechnologyFromUrl)
+      window.removeEventListener('hashchange', restoreTechnologyFromUrl)
+    }
+  }, [])
+
   const filteredProjects = projects.filter((project) =>
     (category === 'All Projects' || project.category === category)
     && (technology === 'All' || project.technologies?.includes(technology))
@@ -57,7 +111,17 @@ function App() {
   const clearFilters = () => {
     setCategory('All Projects')
     setTechnology('All')
+    writeTechnologyToHash('All')
     setStatus('All')
+  }
+
+  const changeTechnology = (nextTechnology, shouldScroll = false) => {
+    setTechnology(nextTechnology)
+    writeTechnologyToHash(nextTechnology)
+
+    if (shouldScroll) {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }
 
   return (
@@ -122,10 +186,7 @@ function App() {
                   return (
                     <li key={tag}>
                       {hasMatchingProject ? (
-                        <button className="focus-tag-button" type="button" onClick={() => {
-                          setTechnology(tag)
-                          document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                        }}>{tag}</button>
+                        <button className="focus-tag-button" type="button" onClick={() => changeTechnology(tag, true)}>{tag}</button>
                       ) : tag}
                     </li>
                   )
@@ -156,7 +217,7 @@ function App() {
               </select>
             </label>
             <label className="filter-control">Technology
-              <select value={technology} onChange={(event) => setTechnology(event.target.value)}>
+              <select value={technology} onChange={(event) => changeTechnology(event.target.value)}>
                 <option>All</option>
                 {technologies.map((item) => <option key={item}>{item}</option>)}
               </select>
