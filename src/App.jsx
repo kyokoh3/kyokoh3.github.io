@@ -20,13 +20,13 @@ const focusAreas = [
     number: '03',
     title: 'Database & Data Engineering',
     description: 'Developing a foundation in database systems, data management, and data processing to support reliable applications and data-driven solutions.',
-    tags: ['Database Systems', 'SQL', 'Data Management', 'Data Pipelines', 'Data Integration', 'Azure Blob Storage'],
+    tags: ['Azure Data Factory (ADF)', 'Azure SQL Database', 'Data Management', 'Data Pipelines', 'Data Integration', 'Azure Blob Storage'],
   },
   {
     number: '04',
     title: 'Business Intelligence & Analytics',
     description: 'Exploring how data can be transformed into meaningful insights through analysis, modeling, and visualization.',
-    tags: ['Data Analysis', 'Data Modeling', 'Power BI', 'DAX & Measures', 'Dashboard Design'],
+    tags: ['Data Analysis', 'Data Modeling', 'Microsoft Power BI', 'DAX (Data Analysis Expressions)', 'Dashboard Design'],
   },
   {
     number: '05',
@@ -40,12 +40,22 @@ const statuses = ['All', 'Completed', 'In Progress']
 const projectTechnologies = [...new Set(projects.flatMap((project) => project.technologies ?? []))]
 
 const technologySlug = (technology) => technology
+  .replace(/\s*\([^)]*\)/g, '')
   .toLowerCase()
   .trim()
   .replace(/[^a-z0-9]+/g, '-')
   .replace(/^-|-$/g, '')
 
-const technologyBySlug = new Map(projectTechnologies.map((technology) => [technologySlug(technology), technology]))
+const previousTechnologySlug = (technology) => technology
+  .toLowerCase()
+  .trim()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '')
+
+const technologyBySlug = new Map(projectTechnologies.flatMap((technology) => [
+  [technologySlug(technology), technology],
+  [previousTechnologySlug(technology), technology],
+]))
 
 function readTechnologyFromHash() {
   const [route, ...queryParts] = window.location.hash.slice(1).split('?')

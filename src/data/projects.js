@@ -27,7 +27,7 @@ export const projects = [
     id: 'comp2456-assignment-3',
     title: 'Dashboard Design & AI-Assisted Development',
     category: 'Data & Analytics',
-    technologies: ['Microsoft Power BI', 'DAX', 'Microsoft Fabric'],
+    technologies: ['Microsoft Power BI', 'DAX (Data Analysis Expressions)', 'Microsoft Fabric'],
     status: 'Completed',
     course: 'COMP2456 — Applied Power BI',
     description: 'An AdventureWorks-based Power BI dashboard project focused on data analysis, dashboard design, DAX measures, and AI-assisted development.',
