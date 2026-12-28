@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import heroImg from './assets/hero.png'
 import { projects, projectCategories } from './data/projects'
+import ProjectDetailsModal from './components/ProjectDetailsModal'
 import './App.css'
 
 const focusAreas = [
   {
     number: '01',
-    title: 'Full-Stack Development',
+    title: 'Full-Stack Application Development',
     description: 'Building thoughtful experiences across the interface, application logic, and supporting systems.',
     tags: ['React', 'JavaScript', 'Node.js'],
   },
@@ -18,21 +19,22 @@ const focusAreas = [
   },
   {
     number: '03',
-    title: 'Database & Data Engineering',
+    title: 'Database & Data Engineering in Cloud',
     description: 'Developing a foundation in database systems, data management, and data processing to support reliable applications and data-driven solutions.',
     tags: ['Azure Data Factory (ADF)', 'Azure SQL Database', 'Data Management', 'Data Pipelines', 'Data Integration', 'Azure Blob Storage'],
   },
   {
     number: '04',
-    title: 'Business Intelligence & Analytics',
+    title: 'Business Intelligence & Data Analytics',
     description: 'Exploring how data can be transformed into meaningful insights through analysis, modeling, and visualization.',
     tags: ['Data Analysis', 'Data Modeling', 'Microsoft Power BI', 'DAX (Data Analysis Expressions)', 'Dashboard Design'],
   },
   {
     number: '05',
-    title: 'Cloud & DevOps',
+    title: 'DevOps & Kubernetes',
     description: 'Exploring the tools and practices involved in building, deploying, and maintaining software.',
     tags: ['Cloud', 'DevOps'],
+    projectId: 'comp4016-assignment-3',
   },
 ]
 
@@ -85,6 +87,8 @@ function App() {
   const [category, setCategory] = useState('All Projects')
   const [technology, setTechnology] = useState('All')
   const [status, setStatus] = useState('All')
+  const [selectedProjectId, setSelectedProjectId] = useState(null)
+  const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null
 
   const technologies = useMemo(
     () => [...new Set(projects.flatMap((project) => project.technologies ?? []))].sort(),
@@ -133,6 +137,8 @@ function App() {
       document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
+
+  const openProjectDetails = (project) => setSelectedProjectId(project.id)
 
   return (
     <main>
@@ -201,6 +207,15 @@ function App() {
                     </li>
                   )
                 })}</ul>
+                {area.projectId && projects.find((project) => project.id === area.projectId) && (
+                  <button
+                    className="focus-project-link"
+                    type="button"
+                    onClick={() => openProjectDetails(projects.find((project) => project.id === area.projectId))}
+                  >
+                    COMP4016 project details <span aria-hidden="true">↗</span>
+                  </button>
+                )}
               </article>
             ))}
           </div>
@@ -244,7 +259,7 @@ function App() {
             <p className="project-count">{filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}</p>
             {filteredProjects.length > 0 ? (
               <div className="project-grid">
-                {filteredProjects.map((project) => <ProjectCard key={project.id} project={project} />)}
+                {filteredProjects.map((project) => <ProjectCard key={project.id} project={project} onOpenDetails={openProjectDetails} />)}
               </div>
             ) : (
               <div className="project-empty">
@@ -269,20 +284,28 @@ function App() {
         <span>Designed &amp; built with curiosity.</span>
         <span>© 2026 Kyoko</span>
       </footer>
+      <ProjectDetailsModal project={selectedProject} onClose={() => setSelectedProjectId(null)} />
     </main>
   )
 }
 
-function ProjectCard({ project }) {
+function ProjectCard({ project, onOpenDetails }) {
+  const courseLabel = [project.course, project.term, project.assignment].filter(Boolean).join(' · ')
+
   return (
     <article className="project-card">
       {project.image && <img className="project-image" src={project.image} alt={`${project.title} screenshot`} />}
       <div className="project-card-content">
         <div className="project-card-meta"><span>{project.category}</span><span className={`project-status ${project.status === 'Completed' ? 'is-completed' : ''}`}>{project.status}</span></div>
-        {project.course && <p className="project-course">{project.course}</p>}
+        {courseLabel && <p className="project-course">{courseLabel}</p>}
         <h3>{project.title}</h3>
         <p className="project-description">{project.description}</p>
         <ul className="project-tags">{project.technologies.map((item) => <li key={item}>{item}</li>)}</ul>
+        {project.details && (
+          <button className="project-details-button" type="button" onClick={() => onOpenDetails(project)}>
+            View project details <span aria-hidden="true">↗</span>
+          </button>
+        )}
         {project.focus?.length > 0 && (
           <div className="project-details-list">
             <h4>Project focus</h4>
