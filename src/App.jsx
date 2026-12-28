@@ -34,7 +34,6 @@ const focusAreas = [
     title: 'DevOps & Kubernetes',
     description: 'Exploring the tools and practices involved in building, deploying, and maintaining software.',
     tags: ['DevOps', 'Kubernetes', 'Docker', 'REST API'],
-    projectId: 'comp4016-assignment-3',
   },
 ]
 
@@ -207,15 +206,6 @@ function App() {
                     </li>
                   )
                 })}</ul>
-                {area.projectId && projects.find((project) => project.id === area.projectId) && (
-                  <button
-                    className="focus-project-link"
-                    type="button"
-                    onClick={() => openProjectDetails(projects.find((project) => project.id === area.projectId))}
-                  >
-                    Networking and Persistence — COMP4016 Assignment 3 <span aria-hidden="true">↗</span>
-                  </button>
-                )}
               </article>
             ))}
           </div>

@@ -51,6 +51,7 @@ function ProjectDetailsModal({ project, onClose }) {
 
   const details = project.details
   const videoId = getYouTubeVideoId(project.youtubeUrl ?? project.youtubeVideoId)
+  const hasMedia = videoId || project.image || details?.showMediaPlaceholder
 
   return (
     <dialog
@@ -88,28 +89,30 @@ function ProjectDetailsModal({ project, onClose }) {
           )}
         </section>
 
-        <section className="project-modal-section project-modal-media" aria-labelledby="project-media-title">
-          <div className="project-modal-section-heading">
-            <p className="project-modal-eyebrow">DEMONSTRATION</p>
-            <h3 id="project-media-title">Project walkthrough</h3>
-          </div>
-          {videoId ? (
-            <div className="project-video-frame">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${videoId}`}
-                title={`${project.title} walkthrough video`}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
+        {hasMedia && (
+          <section className="project-modal-section project-modal-media" aria-labelledby="project-media-title">
+            <div className="project-modal-section-heading">
+              <p className="project-modal-eyebrow">DEMONSTRATION</p>
+              <h3 id="project-media-title">Project walkthrough</h3>
             </div>
-          ) : project.image ? (
-            <img className="project-modal-image" src={project.image} alt={`${project.title} project screenshot`} />
-          ) : (
-            <div className="project-media-placeholder">Walkthrough video not yet available.</div>
-          )}
-        </section>
+            {videoId ? (
+              <div className="project-video-frame">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+                  title={`${project.title} walkthrough video`}
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+            ) : project.image ? (
+              <img className="project-modal-image" src={project.image} alt={`${project.title} project screenshot`} />
+            ) : (
+              <div className="project-media-placeholder">Walkthrough video not yet available.</div>
+            )}
+          </section>
+        )}
 
         {details?.architecture?.length > 0 && (
           <section className="project-modal-section" aria-labelledby="project-architecture-title">
@@ -171,6 +174,18 @@ function ProjectDetailsModal({ project, onClose }) {
             </div>
             <ul className="project-modal-skills">
               {details.transferableSkills.map((skill) => <li key={skill}>{skill}</li>)}
+            </ul>
+          </section>
+        )}
+
+        {project.deliverables?.length > 0 && (
+          <section className="project-modal-section" aria-labelledby="project-deliverables-title">
+            <div className="project-modal-section-heading">
+              <p className="project-modal-eyebrow">PROJECT OUTPUTS</p>
+              <h3 id="project-deliverables-title">Deliverables</h3>
+            </div>
+            <ul className="project-modal-skills">
+              {project.deliverables.map((deliverable) => <li key={deliverable}>{deliverable}</li>)}
             </ul>
           </section>
         )}
