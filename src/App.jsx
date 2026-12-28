@@ -33,7 +33,7 @@ const focusAreas = [
     number: '05',
     title: 'DevOps & Kubernetes',
     description: 'Exploring the tools and practices involved in building, deploying, and maintaining software.',
-    tags: ['Cloud', 'DevOps'],
+    tags: ['DevOps', 'Kubernetes', 'Docker', 'REST API'],
     projectId: 'comp4016-assignment-3',
   },
 ]
@@ -154,7 +154,7 @@ function App() {
 
       <section className="hero shell" id="home">
         <div className="hero-copy">
-          <h1>FULL-STACK &amp; AI APP DEVELOPER</h1>
+          <h1>FULL-STACK &amp; AI/ML APP DEVELOPER</h1>
           <p className="hero-tagline">Building applications with purpose.</p>
           <p className="hero-intro">Building full-stack applications that integrate Artificial Intelligence (AI) and Machine Learning (ML) to solve real-world problems.</p>
           <div className="hero-actions">
@@ -213,7 +213,7 @@ function App() {
                     type="button"
                     onClick={() => openProjectDetails(projects.find((project) => project.id === area.projectId))}
                   >
-                    COMP4016 project details <span aria-hidden="true">↗</span>
+                    Networking and Persistence — COMP4016 Assignment 3 <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>

@@ -85,7 +85,7 @@ export const projects = [
     title: 'Networking and Persistence',
     category: 'Cloud & DevOps',
     areaOfFocus: 'DevOps & Kubernetes',
-    technologies: ['Java 17', 'Spring Boot', 'Maven', 'Docker', 'Kubernetes', 'Minikube', 'YAML', 'REST APIs'],
+    technologies: ['DevOps', 'Kubernetes', 'Java', 'Spring Boot', 'Docker', 'REST API'],
     status: 'Completed',
     course: 'COMP4016',
     term: 'Fall 2024',
