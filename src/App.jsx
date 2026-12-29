@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import heroImg from './assets/hero.png'
 import { projects, projectCategories } from './data/projects'
 import ProjectDetailsModal from './components/ProjectDetailsModal'
@@ -87,6 +87,8 @@ function App() {
   const [technology, setTechnology] = useState('All')
   const [status, setStatus] = useState('All')
   const [selectedProjectId, setSelectedProjectId] = useState(null)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const menuToggleRef = useRef(null)
   const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null
 
   const technologies = useMemo(
@@ -115,6 +117,20 @@ function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!isMenuOpen) return undefined
+
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false)
+        menuToggleRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [isMenuOpen])
+
   const filteredProjects = projects.filter((project) =>
     (category === 'All Projects' || project.category === category)
     && (technology === 'All' || project.technologies?.includes(technology))
@@ -141,13 +157,27 @@ function App() {
 
   return (
     <main>
-      <header className="topbar shell">
+      <header className={`topbar shell${isMenuOpen ? ' menu-open' : ''}`}>
         <a className="wordmark" href="#home" aria-label="Home"><span className="wordmark-mark">K</span><span>KYOKO<span className="wordmark-dot">.</span></span></a>
-        <nav aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#focus">Focus</a>
-          <a href="#projects">Projects</a>
-          <a className="nav-contact" href="https://github.com/kyokoh3" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <button
+          ref={menuToggleRef}
+          className="menu-toggle"
+          type="button"
+          aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="main-navigation"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
+        <nav id="main-navigation" className={`main-navigation${isMenuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+          <a href="#about" onClick={() => setIsMenuOpen(false)}>About</a>
+          <a href="#focus" onClick={() => setIsMenuOpen(false)}>Focus</a>
+          <a href="#projects" onClick={() => setIsMenuOpen(false)}>Projects</a>
+          <a className="nav-contact" href="#contact" onClick={() => setIsMenuOpen(false)}>Contact</a>
+          <a className="nav-github" href="https://github.com/kyokoh3" target="_blank" rel="noreferrer" onClick={() => setIsMenuOpen(false)}>GitHub <span aria-hidden="true">↗</span></a>
         </nav>
       </header>
 
@@ -267,6 +297,30 @@ function App() {
         <div className="closing-mark">✳</div>
         <div><p className="eyebrow">THE NEXT CHAPTER</p><h2>This portfolio is<br /><span>under development.</span></h2><p className="closing-copy">I’m working on projects and documenting what I learn along the way. More to come soon.</p></div>
         <a className="button button-outline" href="https://github.com/kyokoh3" target="_blank" rel="noreferrer">Visit my GitHub <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section className="contact section shell" id="contact" aria-labelledby="contact-title">
+        <div className="section-label"><span>04</span> / CONTACT</div>
+        <div className="contact-content">
+          <div className="contact-intro">
+            <h2 id="contact-title">Let's Connect.</h2>
+            <p>Interested in my work or opportunities to collaborate? Feel free to connect.</p>
+          </div>
+          <ul className="contact-list">
+            <li className="contact-item">
+              <h3>LinkedIn</h3>
+              <span className="contact-placeholder">LinkedIn profile URL to be configured.</span>
+            </li>
+            <li className="contact-item">
+              <h3>GitHub</h3>
+              <a href="https://github.com/kyokoh3" target="_blank" rel="noreferrer">github.com/kyokoh3 <span aria-hidden="true">↗</span></a>
+            </li>
+            <li className="contact-item">
+              <h3>Email</h3>
+              <span className="contact-placeholder">Email link to be configured.</span>
+            </li>
+          </ul>
+        </div>
       </section>
 
       <footer className="footer shell">

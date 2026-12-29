@@ -1,5 +1,5 @@
 # kyokoh3.github.io
-Personal software development portfolio.
+Professional software development portfolio.
 
 # React + Vite
 
