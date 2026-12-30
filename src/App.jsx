@@ -15,7 +15,7 @@ const focusAreas = [
     number: '02',
     title: 'AI/ML Application Development',
     description: 'Exploring how AI and machine learning can be integrated into applications to address practical problems.',
-    tags: ['AI', 'Machine Learning'],
+    tags: ['AI', 'Machine Learning', 'Python', 'TTS', 'Tkinter'],
   },
   {
     number: '03',
@@ -246,7 +246,7 @@ function App() {
         <div className="shell">
           <div className="section-heading">
             <div><div className="section-label"><span>03</span> / SELECTED WORK</div><h2>Projects in <span>progress.</span></h2></div>
-            <p>Coursework and personal projects will appear here as they are added.</p>
+            <p>Coursework and professional-development projects will appear here as they are added.</p>
           </div>
 
           <div className="project-categories" role="group" aria-label="Filter projects by category">
@@ -340,7 +340,7 @@ function ProjectCard({ project, onOpenDetails }) {
     <article className="project-card">
       {project.image && <img className="project-image" src={project.image} alt={`${project.title} screenshot`} />}
       <div className="project-card-content">
-        <div className="project-card-meta"><span>{project.category}</span><span className={`project-status ${project.status === 'Completed' ? 'is-completed' : ''}`}>{project.status}</span></div>
+        <div className="project-card-meta"><span>{project.category}</span><span className={`project-status ${project.status === 'Completed' ? 'is-completed' : ''}`}>{project.statusLabel ?? project.status}</span></div>
         {courseLabel && <p className="project-course">{courseLabel}</p>}
         <h3>{project.title}</h3>
         <p className="project-description">{project.description}</p>

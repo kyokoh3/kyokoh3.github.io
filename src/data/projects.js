@@ -13,6 +13,7 @@ export const projectCategories = [
  * category: string,
  * technologies: string[],
  * status: 'Completed' | 'In Progress',
+ * statusLabel?: string,
  * course?: string,
  * term?: string,
  * assignment?: string,
@@ -89,7 +90,7 @@ export const projects = [
   },
   {
     id: 'comp3679-assignment-4',
-    title: 'Assignment 4: Sales Data Pipeline with Azure Data Factory',
+    title: 'Sales Data Pipeline with Azure Data Factory',
     category: 'Data & Analytics',
     technologies: ['Azure Data Factory (ADF)', 'Azure SQL Database', 'Azure Blob Storage'],
     status: 'Completed',
@@ -139,7 +140,8 @@ export const projects = [
   },
   {
     id: 'comp3679-optional-bonus-data-formulator',
-    title: 'Optional Bonus Assignment: Data Formulator',
+    // title: 'Optional Bonus Assignment: Data Formulator',
+    title: 'TICKIT Commission Analysis with Data Formulator',
     category: 'Data & Analytics',
     technologies: ['Data Formulator'],
     status: 'Completed',
@@ -277,5 +279,15 @@ export const projects = [
       ],
       privateSourceNotice: 'Source code is available to prospective employers and recruiters upon invitation. The associated assignment repository is private for academic-integrity reasons.',
     },
+  },
+  {
+    id: 'python-tkinter-openai-tts',
+    title: 'Python + Tkinter + OpenAI TTS Application',
+    category: 'AI Applications',
+    areaOfFocus: 'AI/ML Application Development',
+    technologies: ['Python', 'TTS', 'Tkinter'],
+    status: 'In Progress',
+    statusLabel: 'Coming Soon',
+    description: 'An in-progress application project centered on Python, Tkinter, and OpenAI text-to-speech.',
   },
 ]
