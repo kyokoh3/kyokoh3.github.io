@@ -14,8 +14,8 @@ const focusAreas = [
   {
     number: '02',
     title: 'AI/ML Application Development',
-    description: 'Exploring how AI and machine learning can be integrated into applications to address practical problems.',
-    tags: ['AI', 'Machine Learning', 'Python', 'TTS', 'Tkinter'],
+    description: 'Exploring how AI and ML can be integrated into applications to address practical problems.',
+    tags: ['Machine Learning', 'Python', 'TTS', 'Tkinter'],
   },
   {
     number: '03',
@@ -39,6 +39,53 @@ const focusAreas = [
 
 const statuses = ['All', 'Completed', 'In Progress']
 const projectTechnologies = [...new Set(projects.flatMap((project) => project.technologies ?? []))]
+const MULTIPLE_MATCHING_CATEGORIES = '__multiple_matching_categories__'
+
+function getSynchronizedFiltersForTechnology(selectedTechnology) {
+  const matchingProjects = projects.filter((project) => project.technologies?.includes(selectedTechnology))
+  const matchingCategories = [...new Set(matchingProjects.map((project) => project.category))]
+  const matchingStatuses = [...new Set(matchingProjects.map((project) => project.status))]
+
+  return {
+    category: matchingCategories.length === 1
+      ? matchingCategories[0]
+      : matchingCategories.length > 1
+        ? MULTIPLE_MATCHING_CATEGORIES
+        : 'All Projects',
+    status: matchingStatuses.length === 1 ? matchingStatuses[0] : 'All',
+  }
+}
+
+function applyAutomaticFilters(selectedTechnology, setCategory, setStatus, filterOriginsRef) {
+  const synchronizedFilters = getSynchronizedFiltersForTechnology(selectedTechnology)
+  setCategory(synchronizedFilters.category)
+  setStatus(synchronizedFilters.status)
+  filterOriginsRef.current = { category: 'automatic', status: 'automatic' }
+}
+
+function recomputeAutomaticFilters(selectedTechnology, setCategory, setStatus, filterOriginsRef) {
+  const synchronizedFilters = getSynchronizedFiltersForTechnology(selectedTechnology)
+  const nextOrigins = { ...filterOriginsRef.current }
+
+  if (nextOrigins.category === 'automatic') setCategory(synchronizedFilters.category)
+  if (nextOrigins.status === 'automatic') setStatus(synchronizedFilters.status)
+  filterOriginsRef.current = nextOrigins
+}
+
+function resetAutomaticFilters(setCategory, setStatus, filterOriginsRef) {
+  const nextOrigins = { ...filterOriginsRef.current }
+
+  if (nextOrigins.category === 'automatic') {
+    setCategory('All Projects')
+    nextOrigins.category = 'default'
+  }
+  if (nextOrigins.status === 'automatic') {
+    setStatus('All')
+    nextOrigins.status = 'default'
+  }
+
+  filterOriginsRef.current = nextOrigins
+}
 
 const technologySlug = (technology) => technology
   .replace(/\s*\([^)]*\)/g, '')
@@ -89,6 +136,8 @@ function App() {
   const [selectedProjectId, setSelectedProjectId] = useState(null)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuToggleRef = useRef(null)
+  const activeTechnologyRef = useRef('All')
+  const filterOriginsRef = useRef({ category: 'default', status: 'default' })
   const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null
 
   const technologies = useMemo(
@@ -98,13 +147,19 @@ function App() {
 
   useEffect(() => {
     const restoreTechnologyFromUrl = () => {
+      const previousTechnology = activeTechnologyRef.current
       const result = readTechnologyFromHash()
       setTechnology(result.technology)
+      activeTechnologyRef.current = result.technology
+
+      if (result.hasTechnology && !result.invalid) {
+        applyAutomaticFilters(result.technology, setCategory, setStatus, filterOriginsRef)
+        document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else if (result.invalid || previousTechnology !== 'All') {
+        resetAutomaticFilters(setCategory, setStatus, filterOriginsRef)
+      }
 
       if (result.invalid) writeTechnologyToHash('All', true)
-      if (result.hasTechnology && !result.invalid) {
-        document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
     }
 
     restoreTechnologyFromUrl()
@@ -132,7 +187,7 @@ function App() {
   }, [isMenuOpen])
 
   const filteredProjects = projects.filter((project) =>
-    (category === 'All Projects' || project.category === category)
+    (category === 'All Projects' || category === MULTIPLE_MATCHING_CATEGORIES || project.category === category)
     && (technology === 'All' || project.technologies?.includes(technology))
     && (status === 'All' || project.status === status),
   )
@@ -140,18 +195,51 @@ function App() {
   const clearFilters = () => {
     setCategory('All Projects')
     setTechnology('All')
+    activeTechnologyRef.current = 'All'
+    filterOriginsRef.current = { category: 'default', status: 'default' }
     writeTechnologyToHash('All')
     setStatus('All')
   }
 
-  const changeTechnology = (nextTechnology, shouldScroll = false) => {
+  const changeTechnology = (nextTechnology, shouldScroll = false, synchronizeFilters = false) => {
+    if (nextTechnology === 'All') {
+      resetAutomaticFilters(setCategory, setStatus, filterOriginsRef)
+    } else if (synchronizeFilters) {
+      applyAutomaticFilters(nextTechnology, setCategory, setStatus, filterOriginsRef)
+    } else {
+      recomputeAutomaticFilters(nextTechnology, setCategory, setStatus, filterOriginsRef)
+    }
+
     setTechnology(nextTechnology)
+    activeTechnologyRef.current = nextTechnology
     writeTechnologyToHash(nextTechnology)
 
     if (shouldScroll) {
       document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
+
+  const selectTechnologyFromFocus = (selectedTechnology) => {
+    if (!projectTechnologies.includes(selectedTechnology)) return
+
+    changeTechnology(selectedTechnology, true, true)
+  }
+
+  const changeCategory = (nextCategory) => {
+    setCategory(nextCategory)
+    filterOriginsRef.current = { ...filterOriginsRef.current, category: 'manual' }
+  }
+
+  const changeStatus = (nextStatus) => {
+    setStatus(nextStatus)
+    filterOriginsRef.current = { ...filterOriginsRef.current, status: 'manual' }
+  }
+
+  const technologyMatchingCategories = technology === 'All'
+    ? new Set()
+    : new Set(projects
+      .filter((project) => project.technologies?.includes(technology))
+      .map((project) => project.category))
 
   const openProjectDetails = (project) => setSelectedProjectId(project.id)
 
@@ -231,7 +319,7 @@ function App() {
                   return (
                     <li key={tag}>
                       {hasMatchingProject ? (
-                        <button className="focus-tag-button" type="button" onClick={() => changeTechnology(tag, true)}>{tag}</button>
+                        <button className="focus-tag-button" type="button" onClick={() => selectTechnologyFromFocus(tag)}>{tag}</button>
                       ) : tag}
                     </li>
                   )
@@ -250,14 +338,21 @@ function App() {
           </div>
 
           <div className="project-categories" role="group" aria-label="Filter projects by category">
-            {['All Projects', ...projectCategories].map((item) => (
-              <button className={category === item ? 'category-button active' : 'category-button'} type="button" key={item} onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>
-            ))}
+            {['All Projects', ...projectCategories].map((item) => {
+              const isActive = technology === 'All'
+                ? category === item
+                : item !== 'All Projects' && technologyMatchingCategories.has(item)
+
+              return (
+                <button className={isActive ? 'category-button active' : 'category-button'} type="button" key={item} onClick={() => changeCategory(item)} aria-pressed={isActive}>{item}</button>
+              )
+            })}
           </div>
 
           <div className="project-filter-row">
             <label className="filter-control">Category
-              <select value={category} onChange={(event) => setCategory(event.target.value)}>
+              <select value={category} onChange={(event) => changeCategory(event.target.value)}>
+                {category === MULTIPLE_MATCHING_CATEGORIES && <option value={MULTIPLE_MATCHING_CATEGORIES}>Multiple matching categories</option>}
                 {['All Projects', ...projectCategories].map((item) => <option key={item}>{item}</option>)}
               </select>
             </label>
@@ -268,7 +363,7 @@ function App() {
               </select>
             </label>
             <label className="filter-control">Status
-              <select value={status} onChange={(event) => setStatus(event.target.value)}>
+              <select value={status} onChange={(event) => changeStatus(event.target.value)}>
                 {statuses.map((item) => <option key={item}>{item}</option>)}
               </select>
             </label>
